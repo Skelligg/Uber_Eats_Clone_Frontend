@@ -20,7 +20,7 @@ export default function LandingPage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                bgcolor: "#f9fafb", // light neutral background
+                bgcolor: "#f9fafb",
             }}
         >
             <Card

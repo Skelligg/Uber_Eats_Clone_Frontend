@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchRestaurants } from "../../services/customer/restaurantListService";
-import type { Restaurant } from "../../services/customer/restaurantListService";
+import type { Restaurant } from "../../model/customer/Restaurant.ts";
 import {
     Box,
     Typography,
@@ -70,15 +70,15 @@ export default function RestaurantMapPage() {
                     </Typography>
                 )}
 
-                {/* Responsive CSS grid instead of MUI Grid */}
+                {}
                 <Box
                     sx={{
                         display: "grid",
-                        gap: 24 / 8, // 3rem -> use theme spacing if desired
+                        gap: 24 / 8,
                         gridTemplateColumns: {
-                            xs: "1fr", // 1 column on extra-small screens
-                            sm: "repeat(2, 1fr)", // 2 columns on small
-                            md: "repeat(3, 1fr)", // 3 columns on medium and up
+                            xs: "1fr",
+                            sm: "repeat(2, 1fr)",
+                            md: "repeat(3, 1fr)",
                         },
                     }}
                 >

@@ -6,7 +6,7 @@ export default defineConfig({
     server: {
         proxy: {
             '/api': {
-                target: 'http://localhost:8080', // your Spring Boot backend
+                target: 'http://localhost:8080', // Spring Boot backend
                 changeOrigin: true,
                 secure: false,
             },
