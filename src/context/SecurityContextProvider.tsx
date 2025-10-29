@@ -50,6 +50,12 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
         keycloak.login()
     }
 
+    function logout() {
+        setLoggedInOwner(undefined)
+        removeAccessTokenFromAuthHeader()
+        keycloak.logout({redirectUri: import.meta.env.VITE_APP_URL})
+    }
+
     function isAuthenticated() {
         if (keycloak.token) return !isExpired(keycloak.token)
         else return false
@@ -76,6 +82,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
                 isAuthenticated,
                 loggedInOwner,
                 login,
+                logout
             }}
         >
             {children}

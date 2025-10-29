@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchRestaurants } from "../../services/customer/restaurantListService";
-import type { Restaurant } from "../../model/customer/Restaurant.ts";
+import type { RestaurantProjection } from "../../model/customer/RestaurantProjection.ts";
 import {
     Box,
     Typography,
@@ -82,7 +82,7 @@ export default function RestaurantMapPage() {
                         },
                     }}
                 >
-                    {data?.map((r: Restaurant) => (
+                    {data?.map((r: RestaurantProjection) => (
                         <Card key={r.restaurantId} elevation={1} sx={{ borderRadius: 2 }}>
                             <CardActionArea>
                                 <CardMedia

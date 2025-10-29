@@ -15,6 +15,7 @@ import { addDish } from "../../services/restaurant/DishService";
 interface AddDishFormProps {
     open: boolean;
     onClose: () => void;
+    restaurantId: string;
 }
 
 interface AddDishFormInputs {
@@ -27,12 +28,12 @@ interface AddDishFormInputs {
     dishType: string;
 }
 
-export default function AddDishForm({ open, onClose }: AddDishFormProps) {
+export default function AddDishForm({ open, onClose , restaurantId}: AddDishFormProps) {
     const queryClient = useQueryClient();
 
     const { register, handleSubmit, reset } = useForm<AddDishFormInputs>({
         defaultValues: {
-            restaurantId: "11111111-1111-1111-1111-111111111111",
+            restaurantId,
             pictureUrl: "noPic",
         },
     });
@@ -91,9 +92,9 @@ export default function AddDishForm({ open, onClose }: AddDishFormProps) {
                             {...register("dishType", { required: true })}
                             fullWidth
                         >
+                            <MenuItem value="STARTER">Starter</MenuItem>
                             <MenuItem value="MAIN">Main</MenuItem>
                             <MenuItem value="DESSERT">Dessert</MenuItem>
-                            <MenuItem value="SIDE">Side</MenuItem>
                         </TextField>
                     </Stack>
                 </DialogContent>

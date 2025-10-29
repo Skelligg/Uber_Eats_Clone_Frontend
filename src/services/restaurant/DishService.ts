@@ -2,7 +2,7 @@ import axios from "axios";
 import type { Dish } from "../../model/restaurant/Dish";
 const BACKEND_URL: string = import.meta.env.VITE_BACKEND_URL
 
-export async function fetchDishes(foodMenuId: string = "11111111-1111-1111-1111-111111111111") {
+export async function fetchDishes(foodMenuId: string) {
     const {data} = await axios.get<Dish[]>(`${BACKEND_URL}/api/foodmenus/${foodMenuId}/dishes`);
     return data;
 }

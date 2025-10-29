@@ -17,13 +17,25 @@ import AddDishForm from "./AddDishForm";
 import DishPublishingButton from "./DishPublishingButton.tsx";
 import EditDishForm from "./EditDishForm.tsx";
 
-export default function DishList() {
+interface DishListProps {
+    restaurantId?: string;
+}
+
+export default function DishList({ restaurantId }: DishListProps) {
     const { data: dishes, isLoading, error } = useQuery<Dish[]>({
-        queryKey: ["dishes"],
-        queryFn: () => fetchDishes(),
+        queryKey: ["dishes", restaurantId],
+        queryFn: () => fetchDishes(restaurantId!),
+        enabled: !!restaurantId, // wait until restaurantId is defined
     });
+
     const [openForm, setOpenForm] = useState(false);
 
+    const [editingDish, setEditingDish] = useState<{
+        dishId: string;
+        initialData: any;
+    } | null>(null);
+
+    if (!restaurantId) return <Typography>Loading restaurant...</Typography>;
     if (isLoading) return <CircularProgress />;
     if (error) return <Typography color="error">Error loading dishes</Typography>;
 
@@ -37,16 +49,12 @@ export default function DishList() {
                 </Button>
             </Stack>
 
-            <AddDishForm open={openForm} onClose={() => setOpenForm(false)} />
+            <AddDishForm open={openForm} onClose={() => setOpenForm(false)} restaurantId={restaurantId} />
+
 
             {dishes?.map((d) => {
                 const isPublished = d.state === "PUBLISHED";
                 const displayVersion = isPublished ? d.publishedVersion : d.draftVersion;
-                const [editingDish, setEditingDish] = useState<{
-                    dishId: string;
-                    initialData: any;
-                } | null>(null);
-
 
                 return (
                     <Card
@@ -139,6 +147,7 @@ export default function DishList() {
                                     open={!!editingDish}
                                     onClose={() => setEditingDish(null)}
                                     dishId={editingDish.dishId}
+                                    restaurantId={restaurantId}
                                     initialData={editingDish.initialData}
                                 />
                             )}
@@ -153,7 +162,7 @@ export default function DishList() {
                                 }}
                             >
                                 <DishPublishingButton
-                                    restaurantId="11111111-1111-1111-1111-111111111111"
+                                    restaurantId={restaurantId}
                                     dishId={d.dishId}
                                     isPublished={isPublished}
                                     hasDraftVersion={!!d.draftVersion}

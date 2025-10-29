@@ -9,12 +9,14 @@ import {
 } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { saveDishDraft } from "../../services/restaurant/DishService";
 
 interface EditDishFormProps {
     open: boolean;
     onClose: () => void;
     dishId: string;
+    restaurantId: string;
     initialData: any;
 }
 
@@ -22,8 +24,11 @@ export default function EditDishForm({
                                          open,
                                          onClose,
                                          dishId,
+                                         restaurantId,
                                          initialData,
                                      }: EditDishFormProps) {
+    const queryClient = useQueryClient();
+
     const { register, handleSubmit, watch, reset } = useForm({
         defaultValues: initialData,
     });
@@ -43,7 +48,11 @@ export default function EditDishForm({
 
     const onSubmit = async (data: any) => {
         try {
-            await saveDishDraft('11111111-1111-1111-1111-111111111111',dishId, data);
+            await saveDishDraft(restaurantId, dishId, data);
+
+            // ✅ Invalidate the dishes query to refresh DishList
+            queryClient.invalidateQueries({ queryKey: ["dishes", restaurantId] });
+
             onClose();
         } catch (error) {
             console.error("Failed to update dish draft:", error);

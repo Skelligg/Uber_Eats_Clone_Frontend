@@ -1,16 +1,22 @@
-// src/pages/LandingPage.tsx
-import { Box, Button, Card, CardContent, Typography, Stack } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import {
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Typography,
+    Stack,
+} from "@mui/material";
 
 export default function LandingPage() {
     const navigate = useNavigate();
 
-    const handleOwnerLogin = () => {
+    const handleOwnerClick = () => {
         navigate("/owner");
     };
 
     const handleContinueAsCustomer = () => {
-        navigate("/map");
+        navigate("/browse");
     };
 
     return (
@@ -21,32 +27,44 @@ export default function LandingPage() {
                 alignItems: "center",
                 justifyContent: "center",
                 bgcolor: "#f9fafb",
+                px: 2,
             }}
         >
             <Card
-                elevation={2}
+                elevation={3}
                 sx={{
                     width: "100%",
-                    maxWidth: 400,
-                    p: 3,
+                    maxWidth: 420,
                     borderRadius: 3,
                     textAlign: "center",
                     bgcolor: "white",
+                    p: 3,
                 }}
             >
                 <CardContent>
-                    <Typography variant="h5" fontWeight="600" gutterBottom color="text.primary">
+                    <Typography
+                        variant="h4"
+                        fontWeight="700"
+                        gutterBottom
+                        sx={{ color: "#1e293b" }}
+                    >
                         Keep Dishes Going
                     </Typography>
 
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                    <Typography
+                        variant="body1"
+                        color="text.secondary"
+                        sx={{ mb: 4 }}
+                    >
                         Choose how you want to continue
                     </Typography>
 
                     <Stack spacing={2}>
                         <Button
+                            fullWidth
                             variant="contained"
-                            onClick={handleOwnerLogin}
+                            size="large"
+                            onClick={handleOwnerClick}
                             sx={{
                                 textTransform: "none",
                                 borderRadius: 2,
@@ -54,18 +72,23 @@ export default function LandingPage() {
                                 "&:hover": { bgcolor: "#334155" },
                             }}
                         >
-                            Sign in as Restaurant Owner
+                            Continue as Restaurant Owner
                         </Button>
 
                         <Button
+                            fullWidth
                             variant="outlined"
+                            size="large"
                             onClick={handleContinueAsCustomer}
                             sx={{
                                 textTransform: "none",
                                 borderRadius: 2,
                                 borderColor: "#cbd5e1",
                                 color: "#334155",
-                                "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
+                                "&:hover": {
+                                    borderColor: "#94a3b8",
+                                    bgcolor: "#f8fafc",
+                                },
                             }}
                         >
                             Continue as Customer
