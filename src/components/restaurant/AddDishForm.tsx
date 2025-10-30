@@ -8,9 +8,11 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
+    Chip,
 } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addDish } from "../../services/restaurant/DishService";
+import { DISH_TAGS } from "../../constants/DishTags";
 
 interface AddDishFormProps {
     open: boolean;
@@ -24,25 +26,38 @@ interface AddDishFormInputs {
     description: string;
     price: number;
     pictureUrl: string;
-    tags: string;
+    tags: string[]; // array of selected tags
     dishType: string;
 }
 
-export default function AddDishForm({ open, onClose , restaurantId}: AddDishFormProps) {
+export default function AddDishForm({ open, onClose, restaurantId }: AddDishFormProps) {
     const queryClient = useQueryClient();
 
-    const { register, handleSubmit, reset } = useForm<AddDishFormInputs>({
+    const { register, handleSubmit, reset, watch, setValue } = useForm<AddDishFormInputs>({
         defaultValues: {
             restaurantId,
             pictureUrl: "noPic",
+            tags: [],
         },
     });
 
+    const watchedValues = watch();
+
+    const toggleTag = (tag: string) => {
+        const currentTags = watchedValues.tags || [];
+        if (currentTags.includes(tag)) {
+            setValue("tags", currentTags.filter((t: string) => t !== tag));
+        } else {
+            setValue("tags", [...currentTags, tag]);
+        }
+    };
+
     const mutation = useMutation({
-        mutationFn: addDish,
+        mutationFn: (data: AddDishFormInputs) =>
+            addDish({ ...data, tags: (data.tags || []).join(",") }), // convert array to comma-separated string
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["dishes"] });
-            reset();
+            reset({ restaurantId, pictureUrl: "noPic", tags: [] });
             onClose();
         },
     });
@@ -81,11 +96,17 @@ export default function AddDishForm({ open, onClose , restaurantId}: AddDishForm
                             {...register("pictureUrl")}
                             fullWidth
                         />
-                        <TextField
-                            label="Tags (comma separated)"
-                            {...register("tags")}
-                            fullWidth
-                        />
+                        <Stack direction="row" spacing={1} flexWrap="wrap">
+                            {DISH_TAGS.map((tag) => (
+                                <Chip
+                                    key={tag}
+                                    label={tag}
+                                    clickable
+                                    color={(watchedValues.tags || []).includes(tag) ? "primary" : "default"}
+                                    onClick={() => toggleTag(tag)}
+                                />
+                            ))}
+                        </Stack>
                         <TextField
                             label="Dish Type"
                             select

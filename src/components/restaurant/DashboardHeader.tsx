@@ -1,18 +1,16 @@
-import { Box, Typography, Stack, Chip, Button } from "@mui/material";
+import { Box, Typography, Stack, Button } from "@mui/material";
 import { useContext } from "react";
 import SecurityContext from "../../context/SecurityContext";
 
 interface Props {
     restaurantName: string;
     cuisineType: string;
-    openStatus: "Open" | "Closed";
     imageUrl?: string;
 }
 
 export default function DashboardHeader({
                                             restaurantName,
                                             cuisineType,
-                                            openStatus,
                                             imageUrl,
                                         }: Props) {
     const { logout } = useContext(SecurityContext);
@@ -63,10 +61,6 @@ export default function DashboardHeader({
                     </Box>
 
                     <Stack direction="row" spacing={2}>
-                        <Chip
-                            label={openStatus}
-                            color={openStatus === "Open" ? "success" : "default"}
-                        />
                         <Button
                             variant="outlined"
                             color="error"

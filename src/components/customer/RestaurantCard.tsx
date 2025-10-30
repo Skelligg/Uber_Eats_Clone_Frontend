@@ -17,6 +17,7 @@ export default function RestaurantCard({ restaurant }: Props) {
                     state: {
                         name: restaurant.name,
                         pictureUrl: restaurant.pictures?.[0] ?? null,
+                        cuisineType: restaurant.cuisineType
                     },
                 })
             }
@@ -33,7 +34,7 @@ export default function RestaurantCard({ restaurant }: Props) {
                     {restaurant.name}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                    {restaurant.cuisineType}
+                    {restaurant.cuisineType.charAt(0).toUpperCase() + restaurant.cuisineType.slice(1)}
                 </Typography>
             </CardContent>
         </Card>

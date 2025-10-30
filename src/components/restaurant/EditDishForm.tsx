@@ -6,11 +6,14 @@ import {
     TextField,
     Button,
     Stack,
+    Typography,
+    Chip, MenuItem,
 } from "@mui/material";
 import { useForm } from "react-hook-form";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { saveDishDraft } from "../../services/restaurant/DishService";
+import { saveDishDraft, publishDish } from "../../services/restaurant/DishService";
+import { DISH_TAGS } from "../../constants/DishTags";
 
 interface EditDishFormProps {
     open: boolean;
@@ -18,6 +21,7 @@ interface EditDishFormProps {
     dishId: string;
     restaurantId: string;
     initialData: any;
+    hasDraft: boolean;
 }
 
 export default function EditDishForm({
@@ -26,39 +30,83 @@ export default function EditDishForm({
                                          dishId,
                                          restaurantId,
                                          initialData,
+                                         hasDraft,
                                      }: EditDishFormProps) {
     const queryClient = useQueryClient();
 
-    const { register, handleSubmit, watch, reset } = useForm({
-        defaultValues: initialData,
+    const initialTags = initialData?.tags
+        ? initialData.tags.split(",").map((t: string) => t.toUpperCase().trim())
+        : [];
+
+    const { register, handleSubmit, watch, reset, setValue } = useForm({
+        defaultValues: {
+            ...initialData,
+            tags: initialTags,
+        },
     });
 
-    // Reset form when initialData changes (e.g., new dish selected)
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [isPublishing, setIsPublishing] = useState(false);
+
+    // Reset form whenever initialData changes
     useEffect(() => {
-        reset(initialData);
+        reset({
+            ...initialData,
+            tags: initialData?.tags
+                ? initialData.tags.split(",").map((t: string) => t.toUpperCase().trim())
+                : [],
+        });
     }, [initialData, reset]);
 
-    // Watch all fields for changes
     const watchedValues = watch();
+
     const isChanged = useMemo(() => {
-        return Object.keys(initialData || {}).some(
-            (key) => watchedValues[key] !== initialData[key]
+        const tagsChanged =
+            (initialData?.tags?.split(",") || []).sort().join(",") !==
+            (watchedValues.tags || []).sort().join(",");
+        return (
+            Object.keys(initialData || {}).some(
+                (key) => key !== "tags" && watchedValues[key] !== initialData[key]
+            ) || tagsChanged
         );
     }, [watchedValues, initialData]);
 
     const onSubmit = async (data: any) => {
         try {
-            await saveDishDraft(restaurantId, dishId, data);
-
-            // ✅ Invalidate the dishes query to refresh DishList
+            await saveDishDraft(restaurantId, dishId, {
+                ...data,
+                tags: (data.tags || []).join(","), // convert array to comma-separated string
+            });
             queryClient.invalidateQueries({ queryKey: ["dishes", restaurantId] });
-
             onClose();
         } catch (error) {
             console.error("Failed to update dish draft:", error);
         }
     };
 
+    const handlePublish = async () => {
+        setIsPublishing(true);
+        try {
+            await publishDish(restaurantId, dishId);
+            queryClient.invalidateQueries({ queryKey: ["dishes", restaurantId] });
+            setConfirmOpen(false);
+            onClose();
+        } catch (err) {
+            console.error("Failed to publish dish:", err);
+        } finally {
+            setIsPublishing(false);
+        }
+    };
+
+    // Toggle tag selection
+    const toggleTag = (tag: string) => {
+        const currentTags = watchedValues.tags || [];
+        if (currentTags.includes(tag)) {
+            setValue("tags", currentTags.filter((t: string) => t !== tag));
+        } else {
+            setValue("tags", [...currentTags, tag]);
+        }
+    };
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle>Edit Dish</DialogTitle>
@@ -90,21 +138,34 @@ export default function EditDishForm({
                         defaultValue={initialData?.pictureUrl || ""}
                     />
                     <TextField
-                        label="Tags"
-                        {...register("tags")}
-                        fullWidth
-                        defaultValue={initialData?.tags || ""}
-                    />
-                    <TextField
                         label="Dish Type"
-                        {...register("dishType")}
+                        select
+                        {...register("dishType", { required: true })}
                         fullWidth
                         defaultValue={initialData?.dishType || ""}
-                    />
+                    >
+                        <MenuItem value="STARTER">Starter</MenuItem>
+                        <MenuItem value="MAIN">Main</MenuItem>
+                        <MenuItem value="DESSERT">Dessert</MenuItem>
+                    </TextField>
+
+                    <Stack direction="row" spacing={1} flexWrap="wrap">
+                        {DISH_TAGS.map((tag) => (
+                            <Chip
+                                key={tag}
+                                label={tag}
+                                clickable
+                                color={(watchedValues.tags || []).includes(tag) ? "primary" : "default"}
+                                onClick={() => toggleTag(tag)}
+                            />
+                        ))}
+                    </Stack>
                 </Stack>
             </DialogContent>
+
             <DialogActions>
                 <Button onClick={onClose}>Cancel</Button>
+
                 <Button
                     onClick={handleSubmit(onSubmit)}
                     variant="contained"
@@ -112,6 +173,38 @@ export default function EditDishForm({
                 >
                     Save Draft
                 </Button>
+
+                {hasDraft && (
+                    <>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={() => setConfirmOpen(true)}
+                            disabled={isPublishing}
+                        >
+                            Publish Draft
+                        </Button>
+
+                        <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+                            <DialogTitle>Publish Draft?</DialogTitle>
+                            <DialogContent>
+                                <Typography>
+                                    Publishing will overwrite the current published version. Are you sure you want to continue?
+                                </Typography>
+                            </DialogContent>
+                            <DialogActions>
+                                <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+                                <Button
+                                    color="error"
+                                    onClick={handlePublish}
+                                    disabled={isPublishing}
+                                >
+                                    Publish
+                                </Button>
+                            </DialogActions>
+                        </Dialog>
+                    </>
+                )}
             </DialogActions>
         </Dialog>
     );

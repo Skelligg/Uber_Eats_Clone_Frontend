@@ -4,9 +4,10 @@ import BasketMenu from "./BasketMenu";
 interface RestaurantHeaderProps {
     name: string;
     pictureUrl?: string;
+    cuisineType: string;
 }
 
-export default function RestaurantHeader({ name, pictureUrl }: RestaurantHeaderProps) {
+export default function RestaurantHeader({ name, pictureUrl, cuisineType }: RestaurantHeaderProps) {
     return (
         <Stack
             direction="row"
@@ -26,9 +27,14 @@ export default function RestaurantHeader({ name, pictureUrl }: RestaurantHeaderP
                     alt={name}
                     sx={{ width: 64, height: 64, borderRadius: 2 }}
                 />
-                <Typography variant="h5" fontWeight={600}>
-                    {name}
-                </Typography>
+                <Stack direction="column" spacing={0.5}>
+                    <Typography variant="h5" fontWeight={600}>
+                        {name}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        {cuisineType.charAt(0).toUpperCase() + cuisineType.slice(1)}
+                    </Typography>
+                </Stack>
             </Stack>
             <Box>
                 <BasketMenu />

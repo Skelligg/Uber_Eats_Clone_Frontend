@@ -11,7 +11,7 @@ export interface Dish {
     dishId: string;
     publishedVersion?: DishVersion | null;
     draftVersion?: DishVersion | null;
-    state: "PUBLISHED" | "DRAFT";
+    state: "PUBLISHED" | "DRAFT" | "OUT_OF_STOCK";
     scheduledPublishTime?: string | null;
     scheduledToBecomeState?: string | null;
 }

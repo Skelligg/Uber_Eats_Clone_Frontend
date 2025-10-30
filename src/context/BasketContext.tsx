@@ -15,41 +15,48 @@ interface BasketContextType {
     clear: () => void;
     totalItems: number;
     totalPrice: number;
-    restaurantId: string;
+    restaurantId: string | null;
 }
 
 const BasketContext = createContext<BasketContextType | undefined>(undefined);
 
-export const BasketProvider = ({
-                                   children,
-                                   restaurantId: initialRestaurantId,
-                               }: {
-    children: ReactNode;
-    restaurantId: string; // now required
-}) => {
+export const BasketProvider = ({ children }: { children: ReactNode }) => {
+    // ✅ Load both basket and restaurantId from localStorage immediately
     const [items, setItems] = useState<BasketItem[]>(() => {
         const saved = localStorage.getItem("basket");
         return saved ? JSON.parse(saved) : [];
     });
 
-    const [restaurantId] = useState<string>(initialRestaurantId);
+    const [restaurantId, setRestaurantId] = useState<string | null>(() => {
+        return localStorage.getItem("basketRestaurantId");
+    });
 
-    // Persist basket & restaurantId
+    // ✅ Keep basket + restaurantId in sync with localStorage
     useEffect(() => {
         localStorage.setItem("basket", JSON.stringify(items));
-        localStorage.setItem("basketRestaurantId", restaurantId);
-    }, [items, restaurantId]);
-
-    // Clear basket if restaurantId changes externally (unlikely, but safe)
-    useEffect(() => {
-        const savedRestaurantId = localStorage.getItem("basketRestaurantId");
-        if (savedRestaurantId && savedRestaurantId !== restaurantId) {
-            setItems([]);
+        if (restaurantId) {
+            localStorage.setItem("basketRestaurantId", restaurantId);
+        } else {
+            localStorage.removeItem("basketRestaurantId");
         }
-    }, [restaurantId]);
+    }, [items, restaurantId]);
 
     const addItem = (dish: PublishedDish, quantity: number) => {
         setItems((prev) => {
+            // If basket belongs to a different restaurant → reset it
+            if (restaurantId && restaurantId !== dish.foodMenuId) {
+                localStorage.removeItem("basket");
+                localStorage.removeItem("basketRestaurantId");
+                setRestaurantId(dish.foodMenuId);
+                return [{ dish, quantity, restaurantId: dish.foodMenuId }];
+            }
+
+            // If basket empty, set the restaurantId
+            if (!restaurantId) {
+                setRestaurantId(dish.foodMenuId);
+            }
+
+            // If dish already exists, just increment
             const existing = prev.find((i) => i.dish.dishId === dish.dishId);
             if (existing) {
                 return prev.map((i) =>
@@ -58,7 +65,9 @@ export const BasketProvider = ({
                         : i
                 );
             }
-            return [...prev, { dish, quantity, restaurantId }];
+
+            // Otherwise, add as new item
+            return [...prev, { dish, quantity, restaurantId: dish.foodMenuId }];
         });
     };
 
@@ -67,6 +76,7 @@ export const BasketProvider = ({
 
     const clear = () => {
         setItems([]);
+        setRestaurantId(null);
         localStorage.removeItem("basket");
         localStorage.removeItem("basketRestaurantId");
     };

@@ -29,3 +29,31 @@ export async function saveDishDraft(restaurantId:string, dishId: string, draftDa
     );
     return data;
 }
+
+    export async function applyPendingDishes(foodMenuId: string) {
+        const {data} = await axios.post(
+            `${BACKEND_URL}/api/foodmenus/${foodMenuId}/dishes/apply-pending`
+        );
+        return data;
+}
+
+export async function scheduleDishes(scheduleData: {
+    restaurantId: string;
+    dishIds: string[];
+    publicationTime: string;
+    stateToBecome: "PUBLISHED" | "UNPUBLISHED";
+}) {
+    const { data } = await axios.patch(`${BACKEND_URL}/api/foodmenus/dishes/schedule`, scheduleData);
+    return data;
+}
+
+
+export async function markDishOutOfStock(foodMenuId: string, dishId: string) {
+    const response = await axios.patch(`${BACKEND_URL}/api/foodmenus/${foodMenuId}/dishes/${dishId}/out-of-stock`);
+    return response.data;
+}
+
+export async function markDishAvailable(foodMenuId: string, dishId: string) {
+    const response = await axios.patch(`${BACKEND_URL}/api/foodmenus/${foodMenuId}/dishes/${dishId}/available`);
+    return response.data;
+}

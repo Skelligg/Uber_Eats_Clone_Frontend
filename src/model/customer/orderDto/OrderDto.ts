@@ -9,6 +9,7 @@ export interface OrderDto {
     customerName: string;
     customerEmail: string;
     deliveryAddress: AddressDto;
-    placedAt: string; // ISO date
+    placedAt: string;
+    rejectionReason?: string;
     orderStatus: string;
 }

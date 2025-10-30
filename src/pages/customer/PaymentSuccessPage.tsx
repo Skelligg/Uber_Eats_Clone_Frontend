@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Box, Typography, CircularProgress, Paper, Divider } from "@mui/material";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Box, Typography, CircularProgress, Paper, Divider, Button } from "@mui/material";
 import { getOrder, verifyPayment } from "../../services/customer/CustomerOrderService.ts";
 import type { OrderPaidDto } from "../../model/customer/orderDto/OrderPaidDto";
 
@@ -8,6 +8,7 @@ export default function PaymentSuccessPage() {
     const location = useLocation();
     const query = new URLSearchParams(location.search);
     const orderId = query.get("orderId");
+    const navigate = useNavigate();
 
     const [order, setOrder] = useState<OrderPaidDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -94,6 +95,16 @@ export default function PaymentSuccessPage() {
                 <Typography variant="body2">Email: {order.customerEmail}</Typography>
                 <Typography variant="body2">Order placed at: {new Date(order.placedAt).toLocaleString()}</Typography>
                 <Typography variant="body2" sx={{ mt: 1 }}>Status: {order.orderStatus}</Typography>
+
+                <Button
+                    variant="contained"
+                    color="primary"
+                    fullWidth
+                    sx={{ mt: 2 }}
+                    onClick={() => navigate(`/track-order?orderId=${order.orderId}`)}
+                >
+                    Track My Order
+                </Button>
             </Paper>
         </Box>
     );

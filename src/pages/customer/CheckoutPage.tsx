@@ -4,7 +4,6 @@ import { useBasket } from "../../context/BasketContext";
 import { createOrder, createPaymentSession } from "../../services/customer/CustomerOrderService";
 import type { CreateOrderRequest } from "../../model/customer/orderRequest/OrderRequest";
 import dayjs from "dayjs";
-import { useNavigate } from "react-router-dom";
 import CheckoutInput from "../../components/customer/CheckoutInput";
 import BasketSummary from "../../components/customer/BasketSummary.tsx";
 import type { OrderDto } from "../../model/customer/orderDto/OrderDto";
@@ -22,7 +21,6 @@ interface CheckoutForm {
 
 export default function CheckoutPage() {
     const { items, totalPrice, clear, restaurantId } = useBasket();
-    const navigate = useNavigate();
 
     const {
         control,
@@ -40,10 +38,10 @@ export default function CheckoutPage() {
         },
     });
 
+    //fix this!
     if (!restaurantId) {
-        // optional: redirect if somehow basket is empty or invalid
-        navigate("/");
-        return null;
+        alert("Basket is invalid. Please go back and select dishes.");
+        return;
     }
 
     const onSubmit = async (form: CheckoutForm) => {

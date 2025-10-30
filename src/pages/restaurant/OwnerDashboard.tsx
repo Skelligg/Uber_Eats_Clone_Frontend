@@ -57,7 +57,6 @@ export default function OwnerDashboard() {
                 <DashboardHeader
                     restaurantName={restaurant.name}
                     cuisineType={restaurant.cuisineType}
-                    openStatus="Open"
                     imageUrl={restaurant.pictureList[0]}
                 />
             )}
