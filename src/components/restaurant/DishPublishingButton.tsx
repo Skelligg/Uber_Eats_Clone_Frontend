@@ -16,7 +16,13 @@ export default function DishPublishingButton({ restaurantId, dishId, isPublished
 
     const publishMutation = useMutation({
         mutationFn: () => publishDish(restaurantId, dishId),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["dishes"] }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["dishes"] });
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.error || "Something went wrong";
+            alert(message);
+        },
     });
 
     const unpublishMutation = useMutation({

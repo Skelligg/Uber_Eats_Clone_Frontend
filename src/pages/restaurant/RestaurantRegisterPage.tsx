@@ -84,7 +84,7 @@ export default function RestaurantRegisterPage() {
             closingTime: data.closingTime,
             openDays: data.openDays as Day[],
         };
-        mutation.mutate(restaurant);
+        mutation.mutate(restaurant as any);
     };
 
     return (

@@ -19,6 +19,29 @@ export default function RestaurantMapPage() {
             }),
     });
 
+    function isRestaurantOpen(restaurant: RestaurantProjection): boolean {
+        const now = new Date();
+        const DAYS = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+        const currentDay = DAYS[(now.getDay() + 6) % 7]; // Monday = 0
+        const currentTime = now.getHours() * 60 + now.getMinutes();
+
+        const [openHour, openMinute] = restaurant.openingTime.split(":").map(Number);
+        const [closeHour, closeMinute] = restaurant.closingTime.split(":").map(Number);
+        const openingTimeMinutes = openHour * 60 + openMinute;
+        const closingTimeMinutes = closeHour * 60 + closeMinute;
+
+        const isOpenToday = restaurant.openDays.map(d => d.toUpperCase()).includes(currentDay);
+
+        if (!isOpenToday) return false;
+
+        if (closingTimeMinutes > openingTimeMinutes) {
+            return currentTime >= openingTimeMinutes && currentTime <= closingTimeMinutes;
+        } else {
+            return currentTime >= openingTimeMinutes || currentTime <= closingTimeMinutes;
+        }
+    }
+
+
     return (
         <Box
             sx={{
@@ -35,7 +58,6 @@ export default function RestaurantMapPage() {
                     Nearby Restaurants
                 </Typography>
 
-                {/* Filters */}
                 <RestaurantFilter
                     selectedCuisine={selectedCuisine}
                     onChangeCuisine={setSelectedCuisine}
@@ -43,7 +65,6 @@ export default function RestaurantMapPage() {
                     onChangePriceRange={setSelectedPriceRange}
                 />
 
-                {/* Loading / Error */}
                 {isLoading && (
                     <Box sx={{ display: "flex", justifyContent: "center", my: 6 }}>
                         <CircularProgress />
@@ -55,7 +76,6 @@ export default function RestaurantMapPage() {
                     </Typography>
                 )}
 
-                {/* Restaurant Grid */}
                 <Box
                     sx={{
                         display: "grid",
@@ -67,9 +87,19 @@ export default function RestaurantMapPage() {
                         },
                     }}
                 >
-                    {data?.map((r: RestaurantProjection) => (
-                        <RestaurantCard key={r.restaurantId} restaurant={r} />
-                    ))}
+                    {data
+                        ?.slice()
+                        .sort((a, b) => {
+                            const aOpen = isRestaurantOpen(a);
+                            const bOpen = isRestaurantOpen(b);
+                            if (aOpen && !bOpen) return -1;
+                            if (!aOpen && bOpen) return 1;
+                            return 0;
+                        })
+                        .map((r: RestaurantProjection) => (
+                            <RestaurantCard key={r.restaurantId} restaurant={r} />
+                        ))}
+
                 </Box>
             </Box>
         </Box>

@@ -38,14 +38,12 @@ export default function CheckoutPage() {
         },
     });
 
-    //fix this!
-    if (!restaurantId) {
-        alert("Basket is invalid. Please go back and select dishes.");
-        return;
-    }
 
     const onSubmit = async (form: CheckoutForm) => {
-        if (items.length === 0) return;
+        if (items.length === 0 || !restaurantId) {
+            alert("Invalid restaurant. Please try again.");
+            return;
+        }
 
         const lines = items.map((i) => ({
             dishId: i.dish.dishId,

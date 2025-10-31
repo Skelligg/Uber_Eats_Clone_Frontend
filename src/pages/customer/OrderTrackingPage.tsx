@@ -1,17 +1,15 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Box, Typography, Paper, Divider, LinearProgress } from "@mui/material";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Box, Typography, Paper, Divider, LinearProgress, Button } from "@mui/material";
 import { getOrder } from "../../services/customer/CustomerOrderService.ts";
 import type { OrderDto } from "../../model/customer/orderDto/OrderDto";
 
-// Base order statuses (without REJECTED)
-const BASE_ORDER_STATUS = ['PLACED', 'ACCEPTED', 'READY_FOR_PICKUP', 'PICKED_UP', 'DELIVERED'];
+const BASE_ORDER_STATUS = ['PLACED', 'ACCEPTED', 'READY', 'PICKED_UP', 'DELIVERED'];
 
-// Custom LinearProgress to highlight current stage
 const StatusProgress = ({
                             currentIndex,
                             total,
-                            isRejected = false
+                            isRejected = false,
                         }: { currentIndex: number; total: number; isRejected?: boolean }) => {
     const value = ((currentIndex + 1) / total) * 100;
 
@@ -30,6 +28,7 @@ const StatusProgress = ({
 
 export default function OrderTrackingPage() {
     const location = useLocation();
+    const navigate = useNavigate();
     const query = new URLSearchParams(location.search);
     const orderId = query.get("orderId");
 
@@ -56,16 +55,10 @@ export default function OrderTrackingPage() {
             }
         };
 
-        // Fetch immediately on mount
         fetchOrder();
-
-        // Poll every 60 seconds (60000 ms)
-        const interval = setInterval(fetchOrder, 10000); //for testing at 10 seconds
-
-        // Cleanup interval on unmount
+        const interval = setInterval(fetchOrder, 10000);
         return () => clearInterval(interval);
     }, [orderId]);
-
 
     if (loading)
         return (
@@ -83,7 +76,6 @@ export default function OrderTrackingPage() {
 
     if (!order) return null;
 
-    // Build status array
     const statusArray = [...BASE_ORDER_STATUS];
     let isRejected = false;
 
@@ -98,9 +90,17 @@ export default function OrderTrackingPage() {
     return (
         <Box sx={{ maxWidth: 700, mx: "auto", mt: 4, mb: 6 }}>
             <Paper sx={{ p: 3 }}>
-                <Typography variant="h5" gutterBottom>
-                    Track Your Order
-                </Typography>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                    <Typography variant="h5">Track Your Order</Typography>
+                    <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={() => navigate("/browse")}
+                        size="small"
+                    >
+                        Go Home
+                    </Button>
+                </Box>
 
                 <Typography variant="subtitle1" gutterBottom>
                     Order ID: {order.orderId}
@@ -137,7 +137,6 @@ export default function OrderTrackingPage() {
                     ))}
                 </Box>
 
-                {/* Show rejection reason if rejected */}
                 {order.orderStatus === "REJECTED" && order.rejectionReason && (
                     <Box sx={{ mb: 2 }}>
                         <Typography color="error" variant="body2">

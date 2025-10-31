@@ -30,7 +30,7 @@ function App() {
                             <Route path="/track-order" element={<OrderTrackingPage />} />
 
                             <Route path="/owner/register" element={<RouteGuard><RestaurantRegisterPage /></RouteGuard>} />
-                            <Route path="/owner" element={<RouteGuard><OwnerDashboard /></RouteGuard>} />
+                            <Route path="/owner/dashboard" element={<RouteGuard><OwnerDashboard /></RouteGuard>} />
                         </Routes>
                             </BasketProvider>
                     </BrowserRouter>

@@ -53,7 +53,7 @@ export default function DishProjectionCard({ dish }: DishProjectionCardProps) {
             <CardContent>
                 <Typography variant="h6">{dish.name}</Typography>
                 <Typography color="text.secondary" sx={{ mb: 1 }}>
-                    {dish.dishType} • €{dish.price}
+                    {dish.dishType} • €{Number(dish.price).toFixed(2)}
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 1 }}>
                     {dish.description}

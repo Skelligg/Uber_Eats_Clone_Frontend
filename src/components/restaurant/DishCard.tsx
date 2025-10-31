@@ -106,7 +106,7 @@ export default function DishCard({ dish, restaurantId, onToggleStock }: DishCard
                                 })
                             }
                         >
-                            {dish.draftVersion ? "Edit Draft" : "Edit"}
+                            {"Edit Draft"}
                         </Button>
                     </Box>
 

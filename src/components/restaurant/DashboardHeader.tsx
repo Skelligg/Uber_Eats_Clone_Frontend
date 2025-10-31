@@ -6,12 +6,14 @@ interface Props {
     restaurantName: string;
     cuisineType: string;
     imageUrl?: string;
+    isOpen?: boolean; // new prop
 }
 
 export default function DashboardHeader({
                                             restaurantName,
                                             cuisineType,
                                             imageUrl,
+                                            isOpen = true,
                                         }: Props) {
     const { logout } = useContext(SecurityContext);
 
@@ -23,14 +25,13 @@ export default function DashboardHeader({
                 mb: 3,
                 borderRadius: 3,
                 overflow: "hidden",
-                clipPath: "polygon(0 0, 100% 0, 100% 85%, 0 100%)", // angled bottom
-                backgroundColor: "#000", // fallback
+                clipPath: "polygon(0 0, 100% 0, 100% 85%, 0 100%)",
+                backgroundColor: "#000",
                 backgroundImage: imageUrl ? `url(${imageUrl})` : "none",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
             }}
         >
-            {/* Overlay for readability */}
             <Box
                 sx={{
                     position: "absolute",
@@ -38,8 +39,7 @@ export default function DashboardHeader({
                     left: 0,
                     width: "100%",
                     height: "100%",
-                    background:
-                        "linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.3))",
+                    background: "linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.3))",
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "center",
@@ -58,6 +58,11 @@ export default function DashboardHeader({
                         <Typography variant="subtitle1" color="common.white">
                             {cuisineType}
                         </Typography>
+                        {!isOpen && (
+                            <Typography variant="body2" color="error" sx={{ mt: 0.5 }}>
+                                Currently Closed
+                            </Typography>
+                        )}
                     </Box>
 
                     <Stack direction="row" spacing={2}>

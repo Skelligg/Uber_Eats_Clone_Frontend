@@ -36,7 +36,7 @@ export default function AddDishForm({ open, onClose, restaurantId }: AddDishForm
     const { register, handleSubmit, reset, watch, setValue } = useForm<AddDishFormInputs>({
         defaultValues: {
             restaurantId,
-            pictureUrl: "noPic",
+            pictureUrl: "",
             tags: [],
         },
     });
@@ -87,7 +87,6 @@ export default function AddDishForm({ open, onClose, restaurantId }: AddDishForm
                         <TextField
                             label="Price (€)"
                             type="number"
-                            inputProps={{ step: "0.01" }}
                             {...register("price", { required: true, min: 0 })}
                             fullWidth
                         />

@@ -16,7 +16,6 @@ export default function RestaurantFilter({
                                          }: RestaurantFilterProps) {
     return (
         <Stack direction="row" spacing={2} mb={3}>
-            {/* Cuisine Type */}
             <TextField
                 select
                 label="Cuisine Type"
@@ -32,7 +31,6 @@ export default function RestaurantFilter({
                 ))}
             </TextField>
 
-            {/* Price Range */}
             <TextField
                 select
                 label="Price Range"

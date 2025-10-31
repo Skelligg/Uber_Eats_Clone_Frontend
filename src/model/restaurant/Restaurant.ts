@@ -13,6 +13,7 @@ export interface Address {
 }
 
 export interface Restaurant {
+    id: string;
     name: string;
     address: Address;
     emailAddress: string;
