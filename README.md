@@ -1,68 +1,92 @@
-# KEEP DISHES GOING BACKEND
+# KeepDishesGoing
 
-## Challenges & Accomplishments
+KeepDishesGoing (KDG) is a full-stack food ordering platform where restaurants manage their menus and customers place and track orders in real time. It emphasizes reliability, modular design, and clear user experience for both restaurant owners and customers.
 
-I found the frontend part of this project to be a very hands on way of learning React.
-I found the scope to be very big and also backend heavy which left me with less time 
-for the front end although this may be my own shortcoming. I am proud of the fact that I managed to implement most of the user
-stories in the time allotted.
+## Overview
 
-I did think there were too many user stories for the time given since there was
-so many new things to learn. I found the frontend part to be more daunting than 
-backend as the technology seemed so different to me compared to the backend. I 
-felt out of my depth and I definitely need to work with React more to understand 
-it better.
+* Restaurants can register, manage their dishes, and handle incoming orders.
+* Customers can browse restaurants, build baskets, and track order progress without signing in.
+* The platform handles order status changes asynchronously and integrates with external delivery services via RabbitMQ.
 
----
+## Core Features
 
-## ✅ Finished Features
+### Restaurant Owner
 
-List of all user stories that were successfully implemented and tested.
+* Sign up and create a restaurant (name, address, email, type, photos, opening hours).
+* Add, edit, publish/unpublish, or schedule dish updates.
+* Mark dishes out of stock instantly.
+* Accept or reject orders (auto-reject after 5 min).
+* Mark orders ready for pickup.
+* Manually open/close the restaurant.
 
-| N  | AS A      | USER STORY                                                                                                      |
-|----|------------|----------------------------------------------------------------------------------------------------------------|
-| 1  | OWNER      | As an owner, I want to sign up/sign in to access my restaurant management area.                               |
-| 2  | OWNER      | As an owner, I want to create my restaurant by submitting name, full address, contact email, picture(s) URL, default preparation time, type of cuisine, and opening hours. |
-| 3  | OWNER      | As an owner, I want to edit a dish as a draft without affecting the live menu.                                |
-| 4  | OWNER      | As an owner, I want to publish a dish so it becomes available to customers.                                   |
-| 5  | OWNER      | As an owner, I want to unpublish a dish so it is no longer available to customers.                            |
-| 6  | OWNER      | As an owner, I want to apply all pending dish changes in one action.                                          |
-| 7  | OWNER      | As an owner, I want to schedule a set of publishes/unpublishes to go live together at a chosen time.          |
-| 8  | OWNER      | As an owner, I want to mark a dish out of stock or back in stock immediately.                                 |
-| 10 | OWNER      | As an owner, I want to accept or reject new orders and provide a reason on rejection.                         |
-| 11 | OWNER      | As an owner, I want orders without a decision within five minutes to be automatically declined.               |
-| 12 | OWNER      | As an owner, I want to mark an accepted order ready for pickup.                                               |
-| 13 | CUSTOMER   | As a customer, I want the landing page to let me continue as a customer.                                      |
-| 14 | CUSTOMER   | As a customer, I want to explore restaurants in a list or on a map.                                           |
-| 15 | CUSTOMER   | As a customer, I want to view a restaurant’s details and dishes.                                              |
-| 16 | CUSTOMER   | As a customer, I want to filter restaurants by type of cuisine, price range, ~~distance, and guesstimated delivery time.~~ |
-| 17 | CUSTOMER   | As a customer, I want to filter dishes by type (e.g., starter or dessert) and by food tags (lactose, gluten, vegan, …). |
-| 18 | CUSTOMER   | As a customer, I want sensible sorting options (e.g., price) when viewing dishes.                             |
-| 19 | CUSTOMER   | As a customer, I want to build a basket from a single restaurant’s published dishes.                          |
-| 20 | CUSTOMER   | As a customer, I want checkout to be blocked if any dish in my basket becomes out of stock or unpublished while I’m browsing. |
-| 22 | CUSTOMER   | As a customer, I want to provide my name, delivery address, and contact email at checkout.                    |
-| 23 | CUSTOMER   | As a customer, I want to pay using the payment provider during checkout.                                      |
-| 24 | CUSTOMER   | As a customer, I want a confirmation with a link so I can return to track my order.                           |
-| 25 | CUSTOMER   | As a customer, I want to track the progress of my order as its status changes.                                |
-| 27 | KDG        | As KDG, I want no more than 10 dishes to be available to customers at any moment.                             |
-| 28 | KDG        | As KDG, I want to publish messages for the delivery service when an order is accepted and when it is ready for pickup. |
-| 29 | KDG        | As KDG, I want to consume delivery service messages for picked up, delivered, and courier locations to update orders. |
-| 30 | KDG        | As KDG, I want customers to be able to order without signing up or signing in.                                |
-| 31 | KDG        | As KDG, I want each owner to manage exactly one restaurant.                                                   |
+### Customer
 
+* Explore restaurants in a list or on a map.
+* Filter by cuisine, price range, distance, or delivery time.
+* View restaurant details and dishes, filter by type or dietary tags.
+* Build and edit a basket (one restaurant per order).
+* Checkout with name, address, email, and Stripe payment.
+* Track order status in real time.
 
----
+## Technologies
 
-## ❌ Unfinished / Planned Features
+### Backend
 
-List features that are planned, in progress, or not yet implemented.
+* Java 21, Spring Boot, Gradle Kotlin DSL
+* Hexagonal Architecture + Domain-Driven Design
+* Spring Data JPA, PostgreSQL
+* Spring Security (OAuth2 / JWT / Keycloak)
+* RabbitMQ for asynchronous communication
+* Stripe payment integration
+* Spring Modulith for modular events
+* Docker for deployment
 
+### Frontend
 
-| N  | AS A      | USER STORY                                                                                                      |
-|----|-----------|----------------------------------------------------------------------------------------------------------------|
-| 9  | OWNER     | As an owner, I want to set opening hours and manually open/close the restaurant at any moment.                |
-| 20 | CUSTOMER  | As a customer, I want to see a guesstimated delivery time based on location, default preparation time, and busyness. |
+* React 19 + TypeScript + Vite
+* Material UI (MUI)
+* React Query for data fetching
+* React Router for routing
+* Axios for API requests
+* Keycloak for authentication
+* SASS for styling
 
-## Wire Frames
-![OrderingContext.jpeg](wireframes/OrderingContext.jpeg)
-![restaurantContext.jpeg](wireframes/restaurantContext.jpeg)
+## Architecture
+
+* Implements Hexagonal Architecture with domain, application, and infrastructure layers clearly separated.
+* Follows DDD principles with entities, value objects, aggregates, and domain events.
+* Uses event sourcing and snapshotted aggregates for order and price-range tracking.
+
+## Asynchronous Workflows
+
+* Message broker: RabbitMQ
+* Exchange: kdg.events
+* Routing pattern: `<context>.<restaurantId>.<resource>.<action>.v1`
+* Publishes:
+
+  * `restaurant.*.order.accepted.v1`
+  * `restaurant.*.order.ready.v1`
+* Consumes:
+
+  * `delivery.*.order.pickedup.v1`
+  * `delivery.*.order.delivered.v1`
+  * `delivery.*.order.location.v1`
+
+## Local Setup
+
+1. Clone repositories (backend + frontend).
+2. Start Docker services using `compose.yaml` (PostgreSQL, RabbitMQ, Keycloak).
+3. Configure environment variables (database URL, RabbitMQ host, OAuth client info, Stripe keys).
+
+### Backend
+
+```bash
+./gradlew bootRun
+```
+
+### Frontend
+
+```bash
+npm install
+npm run dev
+```
